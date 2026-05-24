@@ -5,36 +5,50 @@ const generateEstimate = async (
   res
 ) => {
   try {
-    const { length, width, height } =
-      req.body;
+    const { analysis } = req.body;
 
-    const area =
-      2 *
-      (length * height +
-        width * height);
+    if (!analysis) {
+      return res.status(400).json({
+        success: false,
+        message: "Analysis required",
+      });
+    }
 
-    const paintCost = area * 25;
+    let paintCost = 5000;
+    let laborCost = 3000;
+    let materialCost = 4000;
 
-    const laborCost = area * 15;
+    // Smart estimate logic
+    if (
+      analysis.wallDamage === "Minor"
+    ) {
+      materialCost += 2000;
+    }
 
-    const materialCost = area * 10;
+    if (
+      analysis.condition === "Poor"
+    ) {
+      laborCost += 5000;
+    }
 
     const totalCost =
       paintCost +
       laborCost +
       materialCost;
 
-    res.json({
+    return res.json({
       success: true,
-      area,
-      paintCost,
-      laborCost,
-      materialCost,
-      totalCost,
+      estimate: {
+        paintCost,
+        laborCost,
+        materialCost,
+        totalCost,
+      },
       products,
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
+      success: false,
       message: "Estimate Failed",
     });
   }
